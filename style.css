@@ -1,0 +1,643 @@
+/* =========================================================
+   Colors: black, white, pink and gold
+========================================================= */
+:root {
+  --gold: #d9b66a;
+  --gold-light: #f6e3a6;
+  --gold-dark: #a98235;
+  --pink: #f4a9c0;
+  --rose: #c95b82;
+  --ink: #2a1d21;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- scenes (each screen) ---------- */
+.scene {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 1.6s ease, visibility 0s linear 1.6s;
+}
+.scene.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 1.6s ease;
+}
+.scene > *:not(.dusts) { position: relative; z-index: 1; }
+
+/* shiny gold text */
+.goldtext {
+  background: linear-gradient(100deg, var(--gold-dark) 10%, var(--gold-light) 40%, var(--gold-dark) 60%, var(--gold-light) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer { to { background-position: -220% 0; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2vh); } }
+@keyframes pulse  { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* floating gold dust */
+.dusts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.dust {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 8px var(--gold-light);
+  opacity: 0;
+  animation: dust linear infinite;
+}
+@keyframes dust {
+  0%   { opacity: 0; transform: translateY(0); }
+  25%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-70px); }
+}
+
+/* small hints under things */
+#giftHint, #cardHint {
+  font-style: italic;
+  font-size: clamp(18px, 2.7vh, 28px);
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 0 20px;
+  animation: pulse 2.4s ease-in-out infinite;
+  transition: opacity 0.8s ease;
+}
+#giftHint.hide, #cardHint.hide { animation: none; opacity: 0; }
+
+/* =========================================================
+   1. GIFT BOX  ->  CAKE
+========================================================= */
+#gift { background: radial-gradient(ellipse at 50% 62%, #2b1b21 0%, #0d080a 45%, #000 80%); cursor: pointer; gap: 3vh; }
+
+#giftTitle {
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(26px, 5vh, 52px);
+  text-align: center;
+  padding: 0 20px;
+  opacity: 0;
+  animation: shimmer 6s linear infinite, fadeIn 2.4s ease 0.4s forwards;
+}
+#giftTitle.hide { animation: none; opacity: 0; transition: opacity 1s ease; }
+
+/* everything below is measured in "em" of this box, so it scales with the screen */
+.cake {
+  position: relative;
+  width: 64em;
+  height: 58em;
+  margin-top: 8em;
+  font-size: min(1.1vh, 1.4vw);
+  transform: translateY(-17em);          /* the gift box starts in the middle of the screen */
+  transition: transform 1.8s cubic-bezier(.4, 0, .2, 1);
+}
+.cake.settled { transform: none; }
+
+/* ---- the gift box ---- */
+.gift {
+  position: absolute;
+  left: 50%;
+  bottom: -10.7em;
+  width: 34em;
+  height: 36em;
+  margin-left: -17em;
+  font-size: 1.116em;
+  z-index: 10;
+  animation: floaty 4.5s ease-in-out infinite;
+  transition: transform 1.4s ease, opacity 1.2s ease;
+}
+.gift.open { animation: none; }
+.gift.sink { transform: translateY(16em); opacity: 0; }
+.gift .body {
+  position: absolute;
+  left: 2em; bottom: 0;
+  width: 30em; height: 20em;
+  background: linear-gradient(145deg, #25222a, #050506);
+  border: 1px solid rgba(217, 182, 106, 0.5);
+  border-radius: 0.5em;
+  box-shadow: 0 0 5em rgba(217, 182, 106, 0.2), 0 2em 3em rgba(0, 0, 0, 0.7);
+}
+.gift .rib {
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 5em; margin-left: -2.5em;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light) 50%, var(--gold-dark));
+}
+.gift .lid {
+  position: absolute;
+  left: 0; bottom: 19.6em;
+  width: 34em; height: 7em;
+  background: linear-gradient(145deg, #2d2a31, #08080a);
+  border: 1px solid rgba(217, 182, 106, 0.6);
+  border-radius: 0.5em;
+  transform-origin: 0 100%;
+  transition: transform 1.4s cubic-bezier(.5, 0, .2, 1), opacity 1.2s ease 0.6s;
+}
+.bow { position: absolute; left: 50%; top: -0.4em; width: 0; height: 0; }
+.bow .loop {
+  position: absolute;
+  bottom: 0;
+  width: 10em; height: 6.6em;
+  border: 1.1em solid var(--pink);
+  border-radius: 50%;
+  box-shadow: 0 0 1.6em rgba(244, 169, 192, 0.35);
+}
+.bow .l { right: 0.4em; transform-origin: 100% 100%; transform: rotate(22deg); }
+.bow .r { left: 0.4em;  transform-origin: 0 100%;    transform: rotate(-22deg); }
+.bow .knot {
+  position: absolute;
+  left: -2.2em; bottom: -1.8em;
+  width: 4.4em; height: 4.4em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1bd, var(--gold-dark));
+  box-shadow: 0 0.3em 0.8em rgba(0, 0, 0, 0.5);
+}
+.gift .beam {
+  position: absolute;
+  left: 50%; bottom: 19em;
+  width: 26em; height: 56em; margin-left: -13em;
+  background: linear-gradient(to top, rgba(255, 232, 170, 0.85), rgba(255, 214, 150, 0.22) 50%, transparent);
+  clip-path: polygon(18% 100%, 82% 100%, 100% 0, 0 0);
+  filter: blur(0.6em);
+  opacity: 0;
+  transition: opacity 1.2s ease 0.5s;
+}
+.gift.open .lid { transform: translate(9em, -28em) rotate(26deg); opacity: 0; }
+.gift.open .beam { opacity: 1; }
+
+/* ---- warm glow behind the cake ---- */
+.cake .glow {
+  position: absolute;
+  left: 50%; top: 4em;
+  width: 130em; height: 130em;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 190, 90, 0.3), rgba(255, 190, 90, 0) 62%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- gold stand (rises out of the box) ---- */
+.stand {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 100%;
+  transform: translateY(9em) scale(0.5);
+  transition: transform 1.9s cubic-bezier(.2, .9, .3, 1.05);
+}
+.stand.up { transform: none; }
+.plate {
+  position: absolute;
+  left: 3em; top: 43.8em;
+  width: 58em; height: 4em;
+  border-radius: 50%;
+  background: linear-gradient(var(--gold-light), var(--gold-dark));
+  box-shadow: 0 1.2em 2.4em rgba(0, 0, 0, 0.7);
+}
+.stem {
+  position: absolute;
+  left: 29em; top: 47em;
+  width: 6em; height: 8em;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light) 50%, var(--gold-dark));
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+.foot {
+  position: absolute;
+  left: 20em; top: 54.4em;
+  width: 24em; height: 3.6em;
+  border-radius: 50%;
+  background: linear-gradient(var(--gold-light), var(--gold-dark));
+  box-shadow: 0 0.8em 1.6em rgba(0, 0, 0, 0.6);
+}
+
+/* ---- cake layers ---- */
+.tier {
+  position: absolute;
+  border-radius: 1.2em 1.2em 0.8em 0.8em;
+  box-shadow: 0 1.2em 2em rgba(0, 0, 0, 0.5), inset 0 -1.4em 2em rgba(0, 0, 0, 0.07);
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+.tier.drop { animation: tierFall 1.4s cubic-bezier(.45, 0, .7, 1) both; }
+@keyframes tierFall {
+  0%   { opacity: 1; transform: translateY(-72em); }
+  60%  { opacity: 1; transform: translateY(0) scale(1, 1); }
+  70%  { opacity: 1; transform: translateY(0) scale(1.035, 0.93); }
+  82%  { opacity: 1; transform: translateY(-0.9em) scale(0.99, 1.03); }
+  92%  { opacity: 1; transform: translateY(0) scale(1.005, 0.99); }
+  100% { opacity: 1; transform: none; }
+}
+.tier.top    { --drip: var(--pink); left: 17em; top: 10.5em; width: 30em; height: 16em; background: linear-gradient(#fffaf6, #f6e4e1); z-index: 3; }
+.tier.bottom { --drip: #fffaf6;     left: 9em;  top: 26em;   width: 46em; height: 20em; background: linear-gradient(#f8bdce, #ee9db6); z-index: 2; }
+
+/* gold band + pearls on the bottom of each layer */
+.tier::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 1em;
+  height: 0.9em;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold-light), var(--gold-dark), var(--gold-light), var(--gold-dark));
+}
+.tier .pearls {
+  position: absolute;
+  left: 0; right: 0; bottom: 2.4em;
+  height: 1.6em;
+  background: radial-gradient(circle at 50% 50%, #fff4cf 0 0.45em, var(--gold) 0.55em, transparent 0.7em) 0 0 / 2.6em 1.6em repeat-x;
+}
+
+/* icing on top, with drips that run down slowly */
+.frost {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3.2em;
+  border-radius: 1.2em 1.2em 0 0;
+  background: var(--drip);
+  filter: drop-shadow(0 0.3em 0.35em rgba(120, 40, 70, 0.28));
+}
+.drip {
+  position: absolute;
+  top: 2em;
+  height: 0;
+  background: var(--drip);
+  border-radius: 0 0 1.2em 1.2em;
+  opacity: 0;
+}
+.drip::after { /* the round drop at the end */
+  content: "";
+  position: absolute;
+  left: -0.35em; right: -0.35em; bottom: -0.9em;
+  height: 1.8em;
+  border-radius: 50%;
+  background: var(--drip);
+}
+.tier.go .drip {
+  animation: dripDown 3s cubic-bezier(.3, .5, .4, 1) both;
+}
+@keyframes dripDown {
+  0%   { height: 0;                    opacity: 0; }
+  4%   { height: 0.3em;                opacity: 1; }
+  35%  { height: calc(var(--h) * 0.5);  opacity: 1; }
+  70%  { height: calc(var(--h) * 0.86); opacity: 1; }
+  100% { height: var(--h);             opacity: 1; }
+}
+
+.icing {
+  position: absolute;
+  left: 0; right: 0; top: 2.35em; /* of its own size, about 10.5em on the cake */
+  text-align: center;
+  font-family: "Great Vibes", cursive;
+  font-size: 4.4em;
+  color: #fffaf6;
+  text-shadow: 0 0.05em 0.1em rgba(150, 60, 90, 0.5);
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.tier.bottom.done .icing { opacity: 1; }
+
+/* ---- three candles ---- */
+.candle {
+  position: absolute;
+  width: 2.4em;
+  margin-left: -1.2em;
+  border-radius: 0.4em;
+  background: repeating-linear-gradient(45deg, #fff 0 1.4em, var(--pink) 1.4em 2.8em);
+  box-shadow: 0 0 1em rgba(0, 0, 0, 0.4);
+  z-index: 4;
+  opacity: 0;
+}
+.candle.c1 { left: 24em; top: 1em;  height: 10em; }
+.candle.c2 { left: 32em; top: -1em; height: 12em; background: repeating-linear-gradient(45deg, #fff 0 1.4em, var(--gold) 1.4em 2.8em); }
+.candle.c3 { left: 40em; top: 1em;  height: 10em; }
+.cake.candles-in .candle { animation: candleDrop 0.8s cubic-bezier(.3, 1.4, .5, 1) both; }
+.cake.candles-in .c2 { animation-delay: 0.25s; }
+.cake.candles-in .c3 { animation-delay: 0.5s; }
+@keyframes candleDrop {
+  from { opacity: 0; transform: translateY(-16em); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* the flame: .fw is moved by the script (leans and shrinks when blown), .flame just flickers */
+.fw {
+  position: absolute;
+  left: 50%; top: -6.2em;
+  width: 3em; height: 6em; margin-left: -1.5em;
+  transform-origin: 50% 100%;
+  transform: scale(0);
+  opacity: 0;
+}
+.flame {
+  width: 100%; height: 100%;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse at 50% 72%, #fff6c8 0%, #ffd060 40%, #ff8a2a 75%, rgba(255, 120, 30, 0) 100%);
+  box-shadow: 0 0 4em 1.6em rgba(255, 170, 60, 0.5);
+  transform-origin: 50% 100%;
+  animation: flicker 0.18s infinite alternate;
+}
+@keyframes flicker {
+  from { transform: scale(1, 1) rotate(-3deg); }
+  to   { transform: scale(0.92, 1.08) rotate(3deg); }
+}
+.smoke {
+  position: absolute;
+  left: 50%; top: -3em;
+  width: 1.4em; height: 6em; margin-left: -0.7em;
+  border-radius: 50%;
+  background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0));
+  filter: blur(0.5em);
+  opacity: 0;
+}
+.smoke.go { animation: smokeUp 2.6s ease-out forwards; }
+@keyframes smokeUp {
+  0%   { opacity: 0.75; transform: translateY(0) scaleX(1); }
+  100% { opacity: 0;    transform: translateY(-10em) scaleX(3); }
+}
+
+/* =========================================================
+   2. FIREWORKS + HEART
+========================================================= */
+#fwScene { background: #000; display: block; }
+#sky, #fx, #heart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+#bdayText {
+  position: absolute;
+  left: 0; right: 0; top: 67%;
+  text-align: center;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(40px, 8vh, 92px);
+  padding: 0 16px;
+  opacity: 0;
+  transition: opacity 2s ease;
+  filter: drop-shadow(0 0 14px rgba(246, 227, 166, 0.45));
+  z-index: 3;
+  background: linear-gradient(100deg, var(--gold-dark) 10%, var(--gold-light) 40%, var(--pink) 55%, var(--gold-light) 70%, var(--gold-dark) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 7s linear infinite;
+}
+#bdayText.show { opacity: 1; }
+
+#fwNote {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  transform: translateX(-50%);
+  width: min(820px, 90vw);
+  text-align: center;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(17px, 2.7vh, 28px);
+  line-height: 1.4;
+  color: var(--gold-light);
+  text-shadow: 0 0 14px rgba(0, 0, 0, 0.95), 0 0 4px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transition: opacity 2.5s ease;
+  z-index: 3;
+  pointer-events: none;
+}
+#fwNote.show { opacity: 1; }
+
+/* =========================================================
+   3. GREETING CARD + FLOWERS
+========================================================= */
+#cardScene {
+  --cw: min(680px, 92vw);
+  --ch: min(92vh, 880px);
+  background: radial-gradient(ellipse at 50% 40%, #2a1b20 0%, #0c0708 55%, #000 90%);
+}
+@media (min-width: 900px) {
+  #cardScene { --cw: min(680px, 46vw); } /* so the opened card (two pages) fits on the screen */
+}
+
+/* flowers behind the card */
+#flWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.4s ease;
+}
+#flWrap.on { opacity: 1; }
+#fl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* the card slides to the side while the flowers are shown */
+.mover {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  transition: transform 1.5s cubic-bezier(.6, .05, .2, 1);
+}
+#cardScene.aside .mover {
+  transform: translateX(calc(-50vw + var(--cw) * 0.3)) scale(0.5) rotate(-7deg);
+}
+@media (max-width: 899px) {
+  #cardScene.aside .mover { transform: translate(-27vw, 30vh) scale(0.42) rotate(-7deg); }
+}
+
+.stage { perspective: 2400px; animation: floaty 5s ease-in-out infinite; }
+
+.card {
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  transform-style: preserve-3d;
+  transition: transform 1.6s cubic-bezier(.6, .05, .2, 1);
+  cursor: pointer;
+}
+@media (min-width: 900px) {
+  .card.open { transform: translateX(calc(var(--cw) / 2)); }
+}
+
+/* hint under the card */
+#cardHint {
+  position: absolute;
+  left: 50%;
+  bottom: max(2.4vh, 16px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  z-index: 3;
+}
+#cardScene.aside #cardHint {
+  left: calc(var(--cw) * 0.3);
+  bottom: 14vh;
+}
+@media (max-width: 899px) {
+  #cardScene.aside #cardHint { left: 50%; bottom: 1.5vh; }
+}
+
+/* inside */
+.page {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.3em 1em 1em 0.3em;
+  background: linear-gradient(135deg, #fffaf6, #f6e9e3);
+  box-shadow: 0 3em 6em rgba(0, 0, 0, 0.75), 0 0 5em rgba(217, 182, 106, 0.18);
+}
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(169, 130, 53, 0.6);
+  border-radius: 0.3em 0.8em 0.8em 0.3em;
+  pointer-events: none;
+}
+.page::after {
+  content: "";
+  position: absolute;
+  inset: 17px;
+  border: 1px solid rgba(244, 169, 192, 0.7);
+  border-radius: 0.3em 0.7em 0.7em 0.3em;
+  pointer-events: none;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  padding: clamp(28px, 4.6vh, 50px) clamp(28px, 4.4vw, 54px);
+  overflow-y: auto;
+  color: var(--ink);
+  font-size: 20px; /* main.js shrinks this so the whole message fits */
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: center;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+.paper h2 {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: 2.3em;
+  line-height: 1.1;
+  margin-bottom: 0.3em;
+  color: var(--rose);
+}
+.paper p { margin-bottom: 0.7em; }
+.paper p.love { margin-top: 0.9em; font-style: italic; }
+.paper p.sign {
+  margin: 0.5em 0 0;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: 1.55em;
+  line-height: 1.2;
+  color: var(--rose);
+}
+.paper p.sign span { display: block; }
+.paper p.sign .name { font-size: 1.3em; margin-top: 0.1em; }
+
+/* cover (swings open) */
+.cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1.6s cubic-bezier(.6, .05, .2, 1);
+}
+.cover.open { transform: rotateY(-176deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.3em 1em 1em 0.3em;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.face.front {
+  background: radial-gradient(ellipse at 30% 18%, #2e2528, #0b0809 72%);
+  border: 1px solid rgba(217, 182, 106, 0.55);
+  box-shadow: 0 3em 6em rgba(0, 0, 0, 0.75), 0 0 5em rgba(217, 182, 106, 0.2);
+}
+.face.front .frame {
+  position: absolute;
+  inset: 18px;
+  border: 1.5px solid var(--gold);
+  border-radius: 0.3em 0.8em 0.8em 0.3em;
+}
+.face.front .frame::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(217, 182, 106, 0.4);
+  border-radius: 0.2em 0.6em 0.6em 0.2em;
+}
+.cover-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2vh;
+  text-align: center;
+}
+.cover-content .orn { color: var(--gold); font-size: clamp(18px, 3vh, 28px); }
+.cover-content h3 {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(54px, 10vh, 96px);
+  line-height: 1.1;
+  padding: 0 0.1em;
+}
+.cover-content .line {
+  width: 40%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.cover-content p {
+  font-size: clamp(15px, 2.4vh, 22px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.seal {
+  margin-top: 3vh;
+  width: clamp(48px, 8vh, 72px);
+  height: clamp(48px, 8vh, 72px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #ffe9b0;
+  font-size: clamp(20px, 3.4vh, 30px);
+  background: radial-gradient(circle at 35% 30%, #ffc6d6, #e07a9c 60%, #b8466b);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(217, 182, 106, 0.55);
+}
+.face.back {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #f6e9e3, #fffaf6);
+  display: grid;
+  place-items: center;
+  padding: 0 12%;
+  text-align: center;
+}
+.face.back span {
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(34px, 6vh, 58px);
+  line-height: 1.2;
+  color: var(--rose);
+}
