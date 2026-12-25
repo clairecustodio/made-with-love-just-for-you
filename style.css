@@ -1,6 +1,4 @@
-/* =========================================================
-   Colors: black, white, pink and gold
-========================================================= */
+
 :root {
   --gold: #d9b66a;
   --gold-light: #f6e3a6;
@@ -21,7 +19,6 @@ html, body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- scenes (each screen) ---------- */
 .scene {
   position: fixed;
   inset: 0;
@@ -42,7 +39,6 @@ html, body {
 }
 .scene > *:not(.dusts) { position: relative; z-index: 1; }
 
-/* shiny gold text */
 .goldtext {
   background: linear-gradient(100deg, var(--gold-dark) 10%, var(--gold-light) 40%, var(--gold-dark) 60%, var(--gold-light) 90%);
   background-size: 220% 100%;
@@ -56,7 +52,6 @@ html, body {
 @keyframes pulse  { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 @keyframes fadeIn { to { opacity: 1; } }
 
-/* floating gold dust */
 .dusts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .dust {
   position: absolute;
@@ -72,7 +67,6 @@ html, body {
   100% { opacity: 0; transform: translateY(-70px); }
 }
 
-/* small hints under things */
 #giftHint, #cardHint {
   font-style: italic;
   font-size: clamp(18px, 2.7vh, 28px);
@@ -85,9 +79,6 @@ html, body {
 }
 #giftHint.hide, #cardHint.hide { animation: none; opacity: 0; }
 
-/* =========================================================
-   1. GIFT BOX  ->  CAKE
-========================================================= */
 #gift { background: radial-gradient(ellipse at 50% 62%, #2b1b21 0%, #0d080a 45%, #000 80%); cursor: pointer; gap: 3vh; }
 
 #giftTitle {
@@ -101,7 +92,6 @@ html, body {
 }
 #giftTitle.hide { animation: none; opacity: 0; transition: opacity 1s ease; }
 
-/* everything below is measured in "em" of this box, so it scales with the screen */
 .cake {
   position: relative;
   width: 64em;
@@ -113,7 +103,6 @@ html, body {
 }
 .cake.settled { transform: none; }
 
-/* ---- the gift box ---- */
 .gift {
   position: absolute;
   left: 50%;
@@ -185,7 +174,6 @@ html, body {
 .gift.open .lid { transform: translate(9em, -28em) rotate(26deg); opacity: 0; }
 .gift.open .beam { opacity: 1; }
 
-/* ---- warm glow behind the cake ---- */
 .cake .glow {
   position: absolute;
   left: 50%; top: 4em;
@@ -197,7 +185,6 @@ html, body {
   pointer-events: none;
 }
 
-/* ---- gold stand (rises out of the box) ---- */
 .stand {
   position: absolute;
   inset: 0;
@@ -231,7 +218,6 @@ html, body {
   box-shadow: 0 0.8em 1.6em rgba(0, 0, 0, 0.6);
 }
 
-/* ---- cake layers ---- */
 .tier {
   position: absolute;
   border-radius: 1.2em 1.2em 0.8em 0.8em;
@@ -251,7 +237,6 @@ html, body {
 .tier.top    { --drip: var(--pink); left: 17em; top: 10.5em; width: 30em; height: 16em; background: linear-gradient(#fffaf6, #f6e4e1); z-index: 3; }
 .tier.bottom { --drip: #fffaf6;     left: 9em;  top: 26em;   width: 46em; height: 20em; background: linear-gradient(#f8bdce, #ee9db6); z-index: 2; }
 
-/* gold band + pearls on the bottom of each layer */
 .tier::after {
   content: "";
   position: absolute;
@@ -266,7 +251,6 @@ html, body {
   background: radial-gradient(circle at 50% 50%, #fff4cf 0 0.45em, var(--gold) 0.55em, transparent 0.7em) 0 0 / 2.6em 1.6em repeat-x;
 }
 
-/* icing on top, with drips that run down slowly */
 .frost {
   position: absolute;
   left: 0; right: 0; top: 0;
@@ -315,7 +299,6 @@ html, body {
 }
 .tier.bottom.done .icing { opacity: 1; }
 
-/* ---- three candles ---- */
 .candle {
   position: absolute;
   width: 2.4em;
@@ -337,7 +320,6 @@ html, body {
   to   { opacity: 1; transform: none; }
 }
 
-/* the flame: .fw is moved by the script (leans and shrinks when blown), .flame just flickers */
 .fw {
   position: absolute;
   left: 50%; top: -6.2em;
@@ -373,9 +355,6 @@ html, body {
   100% { opacity: 0;    transform: translateY(-10em) scaleX(3); }
 }
 
-/* =========================================================
-   2. FIREWORKS + HEART
-========================================================= */
 #fwScene { background: #000; display: block; }
 #sky, #fx, #heart { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
@@ -420,9 +399,6 @@ html, body {
 }
 #fwNote.show { opacity: 1; }
 
-/* =========================================================
-   3. GREETING CARD + FLOWERS
-========================================================= */
 #cardScene {
   --cw: min(680px, 92vw);
   --ch: min(92vh, 880px);
@@ -432,7 +408,6 @@ html, body {
   #cardScene { --cw: min(680px, 46vw); } /* so the opened card (two pages) fits on the screen */
 }
 
-/* flowers behind the card */
 #flWrap {
   position: absolute;
   inset: 0;
@@ -445,7 +420,6 @@ html, body {
 #flWrap.on { opacity: 1; }
 #fl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* the card slides to the side while the flowers are shown */
 .mover {
   position: relative;
   z-index: 2;
@@ -474,7 +448,6 @@ html, body {
   .card.open { transform: translateX(calc(var(--cw) / 2)); }
 }
 
-/* hint under the card */
 #cardHint {
   position: absolute;
   left: 50%;
@@ -492,7 +465,6 @@ html, body {
   #cardScene.aside #cardHint { left: 50%; bottom: 1.5vh; }
 }
 
-/* inside */
 .page {
   position: absolute;
   inset: 0;
@@ -550,7 +522,6 @@ html, body {
 .paper p.sign span { display: block; }
 .paper p.sign .name { font-size: 1.3em; margin-top: 0.1em; }
 
-/* cover (swings open) */
 .cover {
   position: absolute;
   inset: 0;

@@ -11,24 +11,17 @@
 </head>
 <body>
 
-  <!-- the song (put your mp3 in the same folder and name it music.mp3) -->
   <audio id="song" src="music.mp3" preload="auto"></audio>
-
-  <!-- 1. GIFT BOX  ->  CAKE (same screen) -->
   <section id="gift" class="scene active">
     <p id="giftTitle" class="goldtext">my birthday gift for my man</p>
 
     <div class="cake" id="cake">
       <div class="glow" id="glow"></div>
-
-      <!-- gold cake stand (it comes out of the gift box) -->
       <div class="stand" id="stand">
         <div class="plate"></div>
         <div class="stem"></div>
         <div class="foot"></div>
       </div>
-
-      <!-- the two cake layers (they fall from above) -->
       <div class="tier bottom" id="tierB">
         <div class="frost"></div>
         <i class="pearls"></i>
@@ -39,12 +32,10 @@
         <i class="pearls"></i>
       </div>
 
-      <!-- three candles -->
       <div class="candle c1"><div class="fw"><div class="flame"></div></div><div class="smoke"></div></div>
       <div class="candle c2"><div class="fw"><div class="flame"></div></div><div class="smoke"></div></div>
       <div class="candle c3"><div class="fw"><div class="flame"></div></div><div class="smoke"></div></div>
 
-      <!-- the gift box -->
       <div class="gift" id="giftBox">
         <div class="beam"></div>
         <div class="lid">
@@ -58,7 +49,6 @@
     <p id="giftHint">tap the gift to open</p>
   </section>
 
-  <!-- 2. FIREWORKS + HEART -->
   <section id="fwScene" class="scene">
     <canvas id="sky"></canvas>
     <canvas id="fx"></canvas>
@@ -67,24 +57,22 @@
     <p id="fwNote">I know you love fireworks, so I made a virtual one for you, since that's all I can do for now. Cheers to another year of the most wonderful man being born.</p>
   </section>
 
-  <!-- 3. GREETING CARD + FLOWERS (one frame) -->
   <section id="cardScene" class="scene">
 
-    <!-- the flowers sit behind the card -->
     <div id="flWrap"><canvas id="fl"></canvas></div>
 
     <div class="mover" id="mover">
       <div class="stage">
         <div class="card" id="card">
-
-          <!-- inside of the card -->
           <div class="page">
             <div class="paper" id="paper">
               <h2>Happy Birthday Visali, my love! ❤️</h2>
               <p>My only wish for you is to have good health, a long and fulfilling life, and infinite happiness. May life bring you countless reasons to smile, opportunities to grow, and beautiful things to look forward to.</p>
               <p>As your girlfriend, I will always do my best to be a good partner to you—someone you can rely on, find comfort in, and rest your heart with. I want you to feel safe and at ease whenever you hear my name. If something bothers you, please never hesitate to open up and talk to me. You can even lecture me when necessary, lol. I want us to be comfortable enough to communicate, understand each other, and grow together.</p>
               <p>I am beyond grateful to God and to your parents for bringing you into this world. And I am equally grateful that, out of all the possibilities in life, you chose me to be your girlfriend and allowed me to become part of your life.</p>
-              <p>I am here, with an open heart and a willingness to grow alongside you—not just in love, but also in family, career, financial literacy, business, and everything that our future may hold. I look forward to the things we have yet to accomplish, the challenges we will overcome, and the beautiful life we hope to build together.</p>
+              <p>I am here, with an open heart and a willingness to grow alongside you—not just in love, but also in family, career, financial literacy, business, and everything that our future may hold.</p>
+              <p>I know that life comes with responsibilities, unexpected circumstances, and moments when we have to focus on things beyond ourselves. I want you to know that I am willing to be patient, understanding, and supportive as we navigate our own journeys. Even with the distance between us, I hope we continue to find our way back to each other, keeping our love, trust, and commitment intact. I look forward to the day when distance is no longer something we have to overcome.</p>
+              <p>I look forward to the things we have yet to accomplish, the challenges we will overcome, and the beautiful life we hope to build together.</p>
               <p>Here's to many more birthdays, milestones, and memories together. I hope you enjoy this special day to the fullest. You deserve all the happiness in the world.</p>
               <p class="love">I love you with all my heart and soul, Visali.</p>
               <p class="sign">
@@ -94,8 +82,6 @@
               </p>
             </div>
           </div>
-
-          <!-- cover of the card (this part swings open) -->
           <div class="cover" id="cover">
             <div class="face front">
               <div class="frame"></div>

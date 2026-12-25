@@ -14,16 +14,10 @@
     Object.entries(scenes).forEach(([k, el]) => el.classList.toggle("active", k === name));
   }
 
-  /* =====================================================
-     SETTINGS (you can change these)
-  ===================================================== */
-  const SONG_VOLUME = 0.9;   // 0 to 1
-  const SHOW_SECONDS = 34;   // how long the fireworks show lasts before the finale and the heart
-  const HEART_SECONDS = 10;  // heart time: about 3 seconds to form + 7 seconds on screen
+  const SONG_VOLUME = 0.9;
+  const SHOW_SECONDS = 34;
+  const HEART_SECONDS = 10;
 
-  /* =====================================================
-     GOLD DUST (decoration)
-  ===================================================== */
   function addDust(scene, n) {
     const box = document.createElement("div");
     box.className = "dusts";
@@ -41,18 +35,14 @@
   addDust(scenes.gift, 40);
   addDust(scenes.card, 40);
 
-  /* =====================================================
-     1. GIFT BOX -> CAKE BUILDS ITSELF -> BLOW THE CANDLES
-  ===================================================== */
   const song = $("song");
   const cake = $("cake");
   const hint = $("giftHint");
   const flameEls = [...cake.querySelectorAll(".fw")];
   const smokeEls = [...cake.querySelectorAll(".smoke")];
   const glow = $("glow");
-  let giftState = "closed"; // closed -> building -> lit -> out
+  let giftState = "closed"; 
 
-  // icing drips: random widths and lengths, they run down slowly when the layer lands
   function buildFrost(tier, widthEm, maxH) {
     const frost = tier.querySelector(".frost");
     let x = 0.8;
@@ -79,40 +69,37 @@
     }, 900);
   }
 
-  // first tap: open the gift, then the cake is built step by step
   scenes.gift.addEventListener("click", () => {
     if (giftState !== "closed") return;
     giftState = "building";
 
     song.volume = SONG_VOLUME;
-    const p = song.play();             // must happen inside a tap or click
+    const p = song.play();
     if (p && p.catch) p.catch(() => {});
 
-    $("giftBox").classList.add("open");          // lid flies off, light beam
+    $("giftBox").classList.add("open");
     $("giftTitle").classList.add("hide");
     hint.classList.add("hide");
 
     const step = (ms, fn) => setTimeout(fn, ms);
-    step(900,  () => { cake.classList.add("settled"); $("stand").classList.add("up"); }); // gold stand rises out
+    step(900,  () => { cake.classList.add("settled"); $("stand").classList.add("up"); });
     step(2400, () => $("giftBox").classList.add("sink"));
-    step(3300, () => $("tierB").classList.add("drop"));        // bottom layer falls
-    step(4500, () => $("tierB").classList.add("go"));          // its icing drips
-    step(5500, () => $("tierT").classList.add("drop"));        // top layer falls
-    step(6700, () => $("tierT").classList.add("go"));          // its icing drips
-    step(8600, () => $("tierB").classList.add("done"));        // "Happy Birthday" writing
-    step(9300, () => cake.classList.add("candles-in"));        // three candles drop in
+    step(3300, () => $("tierB").classList.add("drop"));        
+    step(4500, () => $("tierB").classList.add("go"));       
+    step(5500, () => $("tierT").classList.add("drop"));   
+    step(6700, () => $("tierT").classList.add("go"));    
+    step(8600, () => $("tierB").classList.add("done"));   
+    step(9300, () => cake.classList.add("candles-in"));
     step(10700, lightCandles);
   });
 
-  /* ---------- candles: it takes 3 quick taps to blow them out ---------- */
-  let L = 0;          // how much "wind" has built up (3 fast taps reach the limit)
-  let puff = 0;       // the quick bend of the flame right after a tap
-  let lit = 0;        // 0 to 1, how fully the flames have grown
+  let L = 0;  
+  let puff = 0;     
+  let lit = 0;       
   let blowOn = false, outNow = false, blowLast = 0;
-  const OUT_AT = 2.7;       // wind needed to put the candles out
-  const ADD_PER_TAP = 1.1;  // wind added by each tap
-  const FADE_PER_SEC = 0.45; // wind that goes away by itself (slow taps = flames come back)
-
+  const OUT_AT = 2.7;      
+  const ADD_PER_TAP = 1.1; 
+  const FADE_PER_SEC = 0.45;
   function lightCandles() {
     giftState = "lit";
     changeHint("tap to blow out the candle");
@@ -130,7 +117,7 @@
     puff = Math.max(0, puff - dt * 3.2);
     lit = Math.min(1, lit + dt * 1.5);
 
-    const b = clamp(L / OUT_AT, 0, 1);               // 0 calm ... 1 almost out
+    const b = clamp(L / OUT_AT, 0, 1);         
     const shrink = Math.max(b * 0.85, puff * 0.5);
     const lean = 40 * puff + 16 * b + Math.sin(now / 38) * 6 * puff;
 
@@ -176,9 +163,6 @@
     }, 3200);
   }
 
-  /* =====================================================
-     2. FIREWORKS (automatic) + HEART
-  ===================================================== */
   const sky = $("sky"), skx = sky.getContext("2d");
   const fxc = $("fx"),  c   = fxc.getContext("2d");
   const hv  = $("heart"), hc = hv.getContext("2d");
@@ -188,7 +172,7 @@
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
-    Q = W < 700 ? 0.6 : 1; // fewer particles on small screens
+    Q = W < 700 ? 0.6 : 1;
     for (const cv of [sky, fxc, hv]) {
       cv.width = Math.round(W * DPR);
       cv.height = Math.round(H * DPR);
@@ -200,7 +184,6 @@
     if (hearts.length) buildHeart();
   }
 
-  // night sky with stars (drawn once, so it stays smooth)
   function drawSky() {
     const g = skx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#000000");
@@ -215,7 +198,6 @@
     }
   }
 
-  // colours: orange, white, red, blue, yellow, violet (+ gold and pink)
   const COL = {
     orange: [28, 100, 58],
     white:  [0, 0, 100],
@@ -261,7 +243,6 @@
     });
   }
 
-  // speed needed so the firework reaches radius R
   function speedFor(R, drag, life) {
     return (R * drag) / (1 - Math.exp(-drag * life));
   }
@@ -365,7 +346,6 @@
     if (particles.length < 4600) burst(r.tx, r.ty, r.type, r.pal);
   }
 
-  /* ---------- heart made of glowing particles ---------- */
   const hearts = [];
   let heartOn = false, heartT0 = 0;
   const glowSprite = document.createElement("canvas");
@@ -450,7 +430,6 @@
     hc.globalAlpha = 1;
   }
 
-  /* ---------- the automatic show ---------- */
   let running = false, last = 0, el = 0;
   let events = [];
 
@@ -467,10 +446,8 @@
         launch(nextX(), H * (y !== undefined ? y : rand(0.16, 0.45)), ty2, pal);
       });
 
-    // from the very first second: a big salvo
     for (let i = 0; i < 7; i++) shell(0.2 + i * 0.13);
 
-    // main show: shells all the time, and a big salvo every few seconds
     let t = 1.4;
     let nextSalvo = 4;
     while (t < SHOW_SECONDS) {
@@ -484,11 +461,9 @@
       }
     }
 
-    // finale: lots of shells in a short time
     const fin = SHOW_SECONDS + 0.5;
     for (let i = 0; i < 28; i++) shell(fin + i * 0.12);
 
-    // heart appears
     const heartAt = fin + 5;
     add(heartAt, () => {
       $("fwNote").classList.remove("show");
@@ -498,13 +473,11 @@
     });
     add(heartAt + 2.2, () => $("bdayText").classList.add("show"));
 
-    // calm, colourful fireworks on the sides while the heart is on screen
     for (let t2 = heartAt + 1; t2 < heartAt + HEART_SECONDS - 2; t2 += rand(1, 1.6)) {
       const side = Math.random() < 0.5 ? rand(0.08, 0.22) : rand(0.78, 0.92);
       add(t2, () => launch(W * side, H * rand(0.16, 0.4), pick(["peony", "ring", "chrysanthemum", "star", "spiral"]), pickPal()));
     }
 
-    // then the card
     add(heartAt + HEART_SECONDS, () => {
       show("card");
       setTimeout(() => { running = false; }, 2200);
@@ -521,18 +494,15 @@
 
     while (events.length && events[0].t <= el) events.shift().f();
 
-    // the top canvas is cleared every frame (flashes and the heart live here)
     hc.clearRect(0, 0, W, H);
     hc.globalCompositeOperation = "lighter";
 
-    // fade the old frame a little (this makes the glowing trails)
     c.globalCompositeOperation = "destination-out";
     c.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt * 5.5)})`;
     c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "lighter";
     c.lineCap = "round";
 
-    // rockets going up
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i];
       r.t += dt;
@@ -557,7 +527,6 @@
       }
     }
 
-    // flashes of light when a firework explodes
     for (let i = flashes.length - 1; i >= 0; i--) {
       const f = flashes[i];
       f.age += dt;
@@ -572,7 +541,6 @@
       hc.fillRect(f.x - rad, f.y - rad, rad * 2, rad * 2);
     }
 
-    // sparks
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.age += dt;
@@ -636,17 +604,12 @@
   });
   resizeAll();
 
-  /* =====================================================
-     3. CARD + FLOWERS (one frame)
-     tap the card: open -> tap again: it closes, slides aside and the flowers bloom
-     tap the little card: it comes back and opens, the flowers hide
-  ===================================================== */
   const cardScene = scenes.card;
   const cardEl = $("card");
   const coverEl = $("cover");
   const cardHint = $("cardHint");
   const flWrap = $("flWrap");
-  let cardState = "closed"; // closed | open | aside
+  let cardState = "closed";
   let cardBusy = false;
   let hintTimer = null;
 
@@ -674,14 +637,12 @@
     cardBusy = true;
 
     if (cardState === "closed") {
-      // first time: open the card
       openCard();
       cardState = "open";
       setCardHint("tap the card to close", 9000);
       setTimeout(() => { cardBusy = false; }, 1800);
 
     } else if (cardState === "open") {
-      // close the card, then it slides aside and the flowers appear
       closeCard();
       setCardHint(null);
       setTimeout(() => {
@@ -694,7 +655,6 @@
       setTimeout(() => { cardBusy = false; }, 3200);
 
     } else {
-      // the little card is tapped: flowers hide, the card comes back and opens
       setCardHint(null);
       flWrap.classList.remove("on");
       cardScene.classList.remove("aside");
@@ -708,7 +668,6 @@
     }
   });
 
-  // makes the whole message fit the card without scrolling (it stops shrinking at 15px)
   function fitLetter() {
     const paper = $("paper");
     let fs = 24;
@@ -721,9 +680,6 @@
   fitLetter();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitLetter);
 
-  /* =====================================================
-     FLOWERS (night sky bouquet)
-  ===================================================== */
   const flc = $("fl");
   const f2 = flc.getContext("2d");
   let fW = 0, fH = 0, U = 500;
@@ -731,10 +687,9 @@
   let flReady = false;
   const ease = (v) => 1 - Math.pow(1 - v, 3);
 
-  const SPR = {};          // pre-drawn pictures (flowers, buds, moon, petals, glow)
+  const SPR = {};
   let stars = [], flies = [], petals = [], items = [], reeds = [], lowStems = [], sparks = [];
 
-  // tiny halftone dots punched out of a picture (gives the soft dotted look)
   function halftone(g, size, alpha) {
     g.globalCompositeOperation = "destination-out";
     g.fillStyle = `rgba(0,0,0,${alpha})`;
@@ -748,7 +703,6 @@
     g.globalCompositeOperation = "source-over";
   }
 
-  // one petal shape with a little notch at the tip (like a cherry blossom)
   function petalPath(g) {
     g.beginPath();
     g.moveTo(0, 0);
@@ -897,7 +851,6 @@
       x: 0, y: -100, init: false,
     }));
 
-    // the flowers of the bouquet (positions are in "units", the bouquet is about 1 unit tall)
     items = [];
     const N = 30;
     for (let i = 0; i < N; i++) {
@@ -905,7 +858,7 @@
       const rad = Math.sqrt((i + 0.5) / N);
       const x = Math.cos(a) * rad * 0.31 + rand(-0.015, 0.015);
       let y = -0.7 + Math.sin(a) * rad * 0.25;
-      if (y > -0.6) y = -0.6 + (y + 0.6) * 0.45; // flatten the bottom of the dome
+      if (y > -0.6) y = -0.6 + (y + 0.6) * 0.45;
       items.push({
         x, y,
         size: 0.14 * rand(0.82, 1.15),
@@ -915,7 +868,7 @@
         ax: rand(-0.02, 0.02),
       });
     }
-    items.sort((a, b) => a.y - b.y); // top ones first, lower ones in front
+    items.sort((a, b) => a.y - b.y);
 
     reeds = Array.from({ length: 9 }, (_, i) => {
       const a = -1 + (i / 8) * 2 + rand(-0.1, 0.1);
@@ -936,7 +889,6 @@
     f2.setTransform(d, 0, 0, d, 0, 0);
   }
 
-  // point along a stem (a gentle curve from the ribbon to the flower)
   function stemPoint(it, s) {
     const ax = it.ax, ay = -0.27;
     const cx = ax + (it.x - ax) * 0.15, cy = ay + (it.y - ay) * 0.55;
@@ -1022,7 +974,6 @@
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
 
-    // stars
     const sf = clamp(t / 2, 0, 1);
     g.fillStyle = "#fff";
     for (const s of stars) {
@@ -1033,7 +984,6 @@
     const bx = fW / 2 + 0.06 * U;
     const baseY = fH * 0.925;
 
-    // moon
     const mA = ease(clamp((t - 0.3) / 3, 0, 1));
     const mx = bx - 0.26 * U, my = baseY - 0.84 * U, mr = 0.2 * U;
     g.globalCompositeOperation = "lighter";
@@ -1043,7 +993,6 @@
     g.globalAlpha = mA * 0.9;
     g.drawImage(SPR.moon, mx - mr, my - mr, mr * 2, mr * 2);
 
-    // fireflies
     g.globalCompositeOperation = "lighter";
     for (const f of flies) {
       const fx = (f.x + Math.sin(t * f.sp + f.ph) * 0.05) * fW;
@@ -1054,7 +1003,6 @@
     }
     g.globalCompositeOperation = "source-over";
 
-    // the bouquet
     const rise = (1 - ease(clamp(t / 2.4, 0, 1))) * 0.5;
     g.save();
     g.translate(bx, baseY + rise * U);
@@ -1068,7 +1016,6 @@
       g.beginPath(); g.moveTo(s.x0, -0.27); g.lineTo(s.x1, 0.02); g.stroke();
     }
 
-    // dried grass behind the flowers
     for (const r of reeds) {
       const gr = ease(clamp((t - 0.8 - r.d) / 2.2, 0, 1));
       if (gr <= 0) continue;
@@ -1095,7 +1042,6 @@
       }
     }
 
-    // stems of the flowers
     g.strokeStyle = "rgba(150,98,96,0.95)";
     g.lineWidth = 0.0042;
     for (const it of items) {
@@ -1111,7 +1057,6 @@
       g.stroke();
     }
 
-    // flowers (bud first, then they open)
     for (const it of items) {
       if (it.g <= 0.05) continue;
       const p = stemPoint(it, it.g);
@@ -1133,13 +1078,11 @@
     }
     g.globalAlpha = 1;
 
-    // see-through wrap and ribbon
     const wA = ease(clamp((t - 3.6) / 2.4, 0, 1));
     if (wA > 0) drawWrap(g, wA);
     const rA = ease(clamp((t - 4.6) / 1.6, 0, 1));
     if (rA > 0) drawRibbon(g, t, rA);
 
-    // little sparkles on the flowers
     if (t > 6) {
       g.strokeStyle = "#fff";
       g.lineWidth = 0.0025;
@@ -1158,7 +1101,6 @@
     }
     g.restore();
 
-    // falling petals
     for (const p of petals) {
       if (t < p.delay) continue;
       if (!p.init) {
